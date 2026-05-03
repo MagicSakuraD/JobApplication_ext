@@ -313,48 +313,34 @@ class PopupManager {
         }
 
         try {
-            const pingResponse = await chrome.tabs.sendMessage(tab.id, {
-                action: MessageActions.PING
-            });
-
-            if (!pingResponse || !pingResponse.success) {
-                this._showToast('请在招聘平台页面使用', 'warning');
-                return;
-            }
-
-            const platformResponse = await chrome.tabs.sendMessage(tab.id, {
-                action: MessageActions.GET_PLATFORM
-            });
-
-            if (!platformResponse?.data?.isSupported) {
-                this._showToast('当前平台不支持自动投递', 'warning');
-                return;
-            }
-
             const bgResponse = await this._sendToBackground({
                 action: MessageActions.SCROLL,
                 tabId: tab.id
             });
 
-            if (!bgResponse?.success) {
-                this._showToast(bgResponse?.error || '启动失败', 'error');
+            if (bgResponse?.needRefresh) {
+                this._showToast(bgResponse.error || '请刷新页面后重试', 'warning');
                 return;
             }
 
-            const applyResponse = await chrome.tabs.sendMessage(tab.id, {
-                action: MessageActions.EXECUTE_APPLY
-            });
-
-            if (applyResponse && applyResponse.success) {
+            if (bgResponse?.success) {
                 this._updateStatusUI('running');
                 this._toggleApplyButtons(true);
-                this._showToast(`开始投递，目标: ${bgResponse.data?.maxApplyCount || 50} 份`, 'success');
+                this._showToast(
+                    `开始投递，目标: ${bgResponse.data?.maxApplyCount || 50} 份`,
+                    'success'
+                );
             } else {
-                this._showToast(applyResponse?.error || '启动失败', 'error');
+                this._showToast(bgResponse?.error || '启动失败', 'error');
             }
         } catch (error) {
             console.error('启动投递失败:', error);
-            this._showToast('请在招聘平台页面刷新后重试', 'warning');
+            
+            if (error.message && error.message.includes('Receiving end')) {
+                this._showToast('请刷新页面后重试', 'warning');
+            } else {
+                this._showToast('启动失败: ' + (error.message || '未知错误'), 'error');
+            }
         }
     }
 

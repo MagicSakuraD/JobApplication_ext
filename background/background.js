@@ -467,19 +467,68 @@ class BackgroundManager {
             return { success: false, error: '无法获取标签页ID' };
         }
 
+        this.logger.info(`开始投递检测，目标标签页: ${actualTabId}`);
+
+        const pingResult = await this._forwardToContentScript(actualTabId, {
+            action: MessageActions.PING
+        });
+
+        if (!pingResult.success) {
+            this.logger.warn('Content Script 未响应，可能需要刷新页面');
+            return { 
+                success: false, 
+                error: '请刷新页面后重试',
+                needRefresh: true
+            };
+        }
+
+        this.logger.info('Content Script 响应正常，检测平台...');
+
+        const platformResult = await this._forwardToContentScript(actualTabId, {
+            action: MessageActions.GET_PLATFORM
+        });
+
+        if (!platformResult.success || !platformResult.data?.isSupported) {
+            return { 
+                success: false, 
+                error: '当前页面不支持自动投递',
+                platform: platformResult.data
+            };
+        }
+
         this._state.activeTabId = actualTabId;
         this._state.isApplying = true;
         this._state.applyCount = 0;
         this._state.currentStatus = ApplyStatus.INITIALIZING;
 
-        this.logger.info(`开始投递，目标数量: ${this._state.maxApplyCount}`);
+        this.logger.info(`开始投递，目标数量: ${this._state.maxApplyCount}，平台: ${platformResult.data.platformName}`);
         await this._showNotification(
             '快投简历',
             `开始投递，目标数量: ${this._state.maxApplyCount}`,
             'info'
         );
 
-        return { success: true, data: { maxApplyCount: this._state.maxApplyCount } };
+        const applyResult = await this._forwardToContentScript(actualTabId, {
+            action: MessageActions.EXECUTE_APPLY
+        });
+
+        if (applyResult.success) {
+            this.logger.info('投递流程已启动');
+            return { 
+                success: true, 
+                data: { 
+                    maxApplyCount: this._state.maxApplyCount,
+                    platform: platformResult.data
+                }
+            };
+        } else {
+            this._state.isApplying = false;
+            this._state.currentStatus = ApplyStatus.IDLE;
+            return { 
+                success: false, 
+                error: applyResult.error || '启动投递失败'
+            };
+        }
     }
 
     async _handleStatusChange(data, sender) {
