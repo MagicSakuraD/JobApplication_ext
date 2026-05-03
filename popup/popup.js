@@ -313,36 +313,64 @@ class PopupManager {
         }
 
         try {
-            const response = await chrome.tabs.sendMessage(tab.id, {
-                action: MessageActions.SCROLL
+            const pingResponse = await chrome.tabs.sendMessage(tab.id, {
+                action: MessageActions.PING
             });
 
-            if (response && response.success) {
+            if (!pingResponse || !pingResponse.success) {
+                this._showToast('请在招聘平台页面使用', 'warning');
+                return;
+            }
+
+            const platformResponse = await chrome.tabs.sendMessage(tab.id, {
+                action: MessageActions.GET_PLATFORM
+            });
+
+            if (!platformResponse?.data?.isSupported) {
+                this._showToast('当前平台不支持自动投递', 'warning');
+                return;
+            }
+
+            const bgResponse = await this._sendToBackground({
+                action: MessageActions.SCROLL,
+                tabId: tab.id
+            });
+
+            if (!bgResponse?.success) {
+                this._showToast(bgResponse?.error || '启动失败', 'error');
+                return;
+            }
+
+            const applyResponse = await chrome.tabs.sendMessage(tab.id, {
+                action: MessageActions.EXECUTE_APPLY
+            });
+
+            if (applyResponse && applyResponse.success) {
                 this._updateStatusUI('running');
                 this._toggleApplyButtons(true);
-                this._showToast('开始投递', 'success');
+                this._showToast(`开始投递，目标: ${bgResponse.data?.maxApplyCount || 50} 份`, 'success');
             } else {
-                this._showToast(response?.error || '启动失败', 'error');
+                this._showToast(applyResponse?.error || '启动失败', 'error');
             }
         } catch (error) {
             console.error('启动投递失败:', error);
-            this._showToast('请在招聘平台页面使用', 'warning');
+            this._showToast('请在招聘平台页面刷新后重试', 'warning');
         }
     }
 
     async _stopApply() {
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        
-        if (!tab) return;
-
         try {
-            await chrome.tabs.sendMessage(tab.id, {
+            const response = await this._sendToBackground({
                 action: MessageActions.CANCEL_APPLY
             });
 
-            this._updateStatusUI('idle');
-            this._toggleApplyButtons(false);
-            this._showToast('投递已暂停', 'warning');
+            if (response && response.success) {
+                this._updateStatusUI('idle');
+                this._toggleApplyButtons(false);
+                this._showToast('投递已暂停', 'warning');
+            } else {
+                this._showToast(response?.error || '停止失败', 'error');
+            }
         } catch (error) {
             console.error('停止投递失败:', error);
             this._showToast('停止失败', 'error');

@@ -431,7 +431,7 @@ class BackgroundManager {
                 return { success: true, data: { maxApplyCount: this._state.maxApplyCount } };
             
             case MessageActions.SCROLL:
-                return this._handleScrollAction(sender);
+                return this._handleScrollAction(sender, data.tabId);
             
             case MessageActions.SEND_JOB_TITLES:
                 this._state.jobTitles = data.jobTitles || [];
@@ -443,6 +443,10 @@ class BackgroundManager {
             
             case MessageActions.APPLY_COMPLETE:
                 return this._handleApplyComplete(data.data, sender);
+            
+            case MessageActions.CANCEL_APPLY:
+                await this._stopAutoApply();
+                return { success: true };
             
             case MessageActions.NOTIFY:
                 await this._showNotification(data.title, data.message, data.type);
@@ -456,12 +460,14 @@ class BackgroundManager {
         }
     }
 
-    async _handleScrollAction(sender) {
-        if (!sender.tab) {
-            return { success: false, error: '无效的发送者' };
+    async _handleScrollAction(sender, tabId) {
+        const actualTabId = tabId || (sender.tab ? sender.tab.id : null);
+        
+        if (!actualTabId) {
+            return { success: false, error: '无法获取标签页ID' };
         }
 
-        this._state.activeTabId = sender.tab.id;
+        this._state.activeTabId = actualTabId;
         this._state.isApplying = true;
         this._state.applyCount = 0;
         this._state.currentStatus = ApplyStatus.INITIALIZING;
