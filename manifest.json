@@ -1,47 +1,100 @@
 {
   "manifest_version": 3,
-
-  "name": "__MSG_extensionName__",
-  "description": "__MSG_extensionDescription__",
-  "version": "1.0",
-  "author": "Kun Chen",
-  "version_name": "1.0.1",
-  "default_locale": "zh_CN",
-  "background": {
-    "service_worker": "background.js"
-  },
-  "host_permissions": ["https://www.zhipin.com/*"],
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage",
-    "webRequest",
-    "declarativeNetRequestWithHostAccess"
-  ],
+  "name": "快投简历 - 一键海投助手",
+  "version": "2.0.0",
+  "description": "支持多招聘平台的智能简历投递助手，自动识别投递按钮，支持自定义规则和统计功能",
+  "author": "快投简历开发团队",
   "icons": {
     "16": "images/Icon16.png",
     "32": "images/Icon32.png",
     "48": "images/Icon48.png",
     "128": "images/Icon128.png"
   },
-
   "action": {
     "default_popup": "popup/popup.html",
-    "default_icon": "images/Icon128.png"
+    "default_icon": {
+      "16": "images/Icon16.png",
+      "32": "images/Icon32.png",
+      "48": "images/Icon48.png",
+      "128": "images/Icon128.png"
+    },
+    "default_title": "快投简历"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs",
+    "notifications",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://*.zhipin.com/*",
+    "https://*.zhaopin.com/*",
+    "https://*.51job.com/*",
+    "https://*.lagou.com/*",
+    "https://*.liepin.com/*",
+    "https://*.jobui.com/*",
+    "https://*.jobui.net/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/background.js"
   },
   "content_scripts": [
     {
-      "js": ["scripts/content.js"],
-      "matches": ["https://www.zhipin.com/*", "https://www.51job.com/*"]
+      "matches": [
+        "https://*.zhipin.com/*",
+        "https://*.zhaopin.com/*",
+        "https://*.51job.com/*",
+        "https://*.lagou.com/*",
+        "https://*.liepin.com/*",
+        "https://*.jobui.com/*",
+        "https://*.jobui.net/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "run_at": "document_idle"
     }
   ],
-  "declarative_net_request": {
-    "rule_resources": [
-      {
-        "id": "ruleset_1",
-        "enabled": true,
-        "path": "rules.json"
-      }
-    ]
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "images/*.png",
+        "content/*.css",
+        "content/*.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "default_locale": "zh_CN",
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+J",
+        "mac": "Command+Shift+J"
+      },
+      "description": "打开快投简历控制面板"
+    },
+    "start_auto_apply": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+A",
+        "mac": "Command+Shift+A"
+      },
+      "description": "开始自动投递"
+    },
+    "stop_auto_apply": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "停止自动投递"
+    }
   }
 }

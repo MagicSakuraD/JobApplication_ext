@@ -1,0 +1,693 @@
+:root {
+    --jobapp-primary: #3b82f6;
+    --jobapp-primary-dark: #2563eb;
+    --jobapp-success: #10b981;
+    --jobapp-warning: #f59e0b;
+    --jobapp-danger: #ef4444;
+    --jobapp-purple: #8b5cf6;
+    --jobapp-bg: #ffffff;
+    --jobapp-text: #1e293b;
+    --jobapp-text-muted: #64748b;
+    --jobapp-border: #e2e8f0;
+    --jobapp-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --jobapp-shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.jobapp-container,
+.jobapp-container * {
+    all: initial;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.jobapp-container {
+    position: fixed;
+    z-index: 2147483647;
+    pointer-events: none;
+}
+
+.jobapp-container > * {
+    pointer-events: auto;
+}
+
+.jobapp-status-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 280px;
+    background: var(--jobapp-bg);
+    border-radius: 12px;
+    box-shadow: var(--jobapp-shadow-lg);
+    border: 1px solid var(--jobapp-border);
+    overflow: hidden;
+    animation: jobapp-slideIn 0.3s ease-out;
+}
+
+@keyframes jobapp-slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.jobapp-status-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, var(--jobapp-primary) 0%, var(--jobapp-purple) 100%);
+    color: white;
+}
+
+.jobapp-status-header .jobapp-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.jobapp-status-header .jobapp-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.jobapp-status-header .jobapp-close-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.jobapp-status-header .jobapp-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.jobapp-status-body {
+    padding: 16px;
+}
+
+.jobapp-status-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.jobapp-status-info .jobapp-indicator {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.jobapp-status-info .jobapp-indicator.running {
+    background: #fef3c7;
+    color: #d97706;
+    animation: jobapp-pulse 1.5s ease-in-out infinite;
+}
+
+.jobapp-status-info .jobapp-indicator.success {
+    background: #d1fae5;
+    color: #059669;
+}
+
+.jobapp-status-info .jobapp-indicator.error {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+@keyframes jobapp-pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+}
+
+.jobapp-status-info .jobapp-text {
+    flex: 1;
+}
+
+.jobapp-status-info .jobapp-text .jobapp-status {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--jobapp-text);
+    margin-bottom: 2px;
+}
+
+.jobapp-status-info .jobapp-text .jobapp-detail {
+    font-size: 12px;
+    color: var(--jobapp-text-muted);
+}
+
+.jobapp-progress-section {
+    margin-bottom: 12px;
+}
+
+.jobapp-progress-section .jobapp-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.jobapp-progress-section .jobapp-progress-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--jobapp-text-muted);
+}
+
+.jobapp-progress-section .jobapp-progress-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jobapp-primary);
+}
+
+.jobapp-progress-section .jobapp-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.jobapp-progress-section .jobapp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--jobapp-primary) 0%, var(--jobapp-purple) 100%);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.jobapp-current-job {
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid var(--jobapp-border);
+}
+
+.jobapp-current-job .jobapp-job-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--jobapp-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.jobapp-current-job .jobapp-job-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--jobapp-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.jobapp-current-job .jobapp-job-company {
+    font-size: 12px;
+    color: var(--jobapp-text-muted);
+    margin-top: 2px;
+}
+
+.jobapp-log-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 350px;
+    max-height: 200px;
+    background: rgba(30, 41, 59, 0.95);
+    border-radius: 10px;
+    box-shadow: var(--jobapp-shadow-lg);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.jobapp-log-panel .jobapp-log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.jobapp-log-panel .jobapp-log-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.jobapp-log-panel .jobapp-log-toggle {
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.jobapp-log-panel .jobapp-log-content {
+    max-height: 160px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.jobapp-log-panel .jobapp-log-entry {
+    font-size: 11px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    padding: 4px 8px;
+    margin-bottom: 2px;
+    border-radius: 4px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.jobapp-log-panel .jobapp-log-entry .jobapp-log-time {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.jobapp-log-panel .jobapp-log-entry .jobapp-log-level {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.jobapp-log-panel .jobapp-log-entry.info .jobapp-log-level {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+}
+
+.jobapp-log-panel .jobapp-log-entry.success .jobapp-log-level {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.jobapp-log-panel .jobapp-log-entry.warn .jobapp-log-level {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.jobapp-log-panel .jobapp-log-entry.error .jobapp-log-level {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.jobapp-log-panel .jobapp-log-entry .jobapp-log-message {
+    color: #e2e8f0;
+    flex: 1;
+    word-break: break-word;
+}
+
+.jobapp-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: var(--jobapp-shadow-lg);
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 2147483647;
+    animation: jobapp-toastIn 0.3s ease-out;
+}
+
+@keyframes jobapp-toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.jobapp-toast.success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.jobapp-toast.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.jobapp-toast.warning {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.jobapp-toast.info {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.jobapp-highlight-button {
+    outline: 2px solid var(--jobapp-primary) !important;
+    outline-offset: 2px !important;
+    animation: jobapp-highlight 1s ease-in-out infinite;
+}
+
+@keyframes jobapp-highlight {
+    0%, 100% {
+        outline-color: var(--jobapp-primary);
+    }
+    50% {
+        outline-color: var(--jobapp-purple);
+    }
+}
+
+.jobapp-applied-card {
+    position: relative;
+    opacity: 0.6;
+}
+
+.jobapp-applied-card::after {
+    content: '已投递';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    background: var(--jobapp-success);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 4px;
+    z-index: 10;
+}
+
+.jobapp-skip-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    background: var(--jobapp-warning);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 4px;
+    z-index: 10;
+}
+
+.jobapp-mini-indicator {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--jobapp-primary) 0%, var(--jobapp-purple) 100%);
+    border-radius: 12px;
+    box-shadow: var(--jobapp-shadow-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2147483646;
+    transition: transform 0.2s ease;
+}
+
+.jobapp-mini-indicator:hover {
+    transform: scale(1.1);
+}
+
+.jobapp-mini-indicator.running {
+    animation: jobapp-pulse 1.5s ease-in-out infinite;
+}
+
+.jobapp-mini-indicator .jobapp-count {
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.jobapp-mini-indicator .jobapp-count-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.jobapp-mini-indicator .jobapp-count-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.jobapp-float-panel {
+    position: fixed;
+    bottom: 80px;
+    left: 20px;
+    background: var(--jobapp-bg);
+    border-radius: 12px;
+    box-shadow: var(--jobapp-shadow-lg);
+    border: 1px solid var(--jobapp-border);
+    padding: 12px 16px;
+    min-width: 200px;
+    z-index: 2147483646;
+    animation: jobapp-floatIn 0.2s ease-out;
+}
+
+@keyframes jobapp-floatIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.jobapp-float-panel .jobapp-float-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jobapp-text);
+    margin-bottom: 8px;
+}
+
+.jobapp-float-panel .jobapp-float-info {
+    font-size: 12px;
+    color: var(--jobapp-text-muted);
+    margin-bottom: 12px;
+}
+
+.jobapp-float-panel .jobapp-float-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.jobapp-float-panel .jobapp-btn {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.jobapp-float-panel .jobapp-btn.primary {
+    background: var(--jobapp-primary);
+    color: white;
+}
+
+.jobapp-float-panel .jobapp-btn.primary:hover {
+    background: var(--jobapp-primary-dark);
+}
+
+.jobapp-float-panel .jobapp-btn.secondary {
+    background: var(--jobapp-border);
+    color: var(--jobapp-text);
+}
+
+.jobapp-float-panel .jobapp-btn.secondary:hover {
+    background: #cbd5e1;
+}
+
+.jobapp-hidden {
+    display: none !important;
+}
+
+.jobapp-log-panel::-webkit-scrollbar,
+.jobapp-log-content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.jobapp-log-panel::-webkit-scrollbar-track,
+.jobapp-log-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.jobapp-log-panel::-webkit-scrollbar-thumb,
+.jobapp-log-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.jobapp-confirm-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2147483647;
+    backdrop-filter: blur(4px);
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-box {
+    background: var(--jobapp-bg);
+    border-radius: 16px;
+    box-shadow: var(--jobapp-shadow-lg);
+    max-width: 360px;
+    width: 90%;
+    overflow: hidden;
+    animation: jobapp-dialogIn 0.3s ease-out;
+}
+
+@keyframes jobapp-dialogIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--jobapp-warning) 0%, #f97316 100%);
+    color: white;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-body {
+    padding: 20px;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-message {
+    font-size: 14px;
+    color: var(--jobapp-text);
+    line-height: 1.6;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-detail {
+    font-size: 12px;
+    color: var(--jobapp-text-muted);
+    margin-top: 8px;
+    padding: 8px;
+    background: #f8fafc;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Monaco', monospace;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-footer {
+    padding: 12px 20px 20px;
+    display: flex;
+    gap: 12px;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn.cancel {
+    background: var(--jobapp-border);
+    color: var(--jobapp-text);
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn.cancel:hover {
+    background: #cbd5e1;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn.confirm {
+    background: var(--jobapp-primary);
+    color: white;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn.confirm:hover {
+    background: var(--jobapp-primary-dark);
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn.danger {
+    background: var(--jobapp-danger);
+    color: white;
+}
+
+.jobapp-confirm-dialog .jobapp-dialog-btn.danger:hover {
+    background: #dc2626;
+}
+
+.jobapp-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--jobapp-primary) 0%, var(--jobapp-purple) 100%);
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    z-index: 2147483645;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.jobapp-banner.success {
+    background: linear-gradient(135deg, var(--jobapp-success) 0%, #059669 100%);
+}
+
+.jobapp-banner.warning {
+    background: linear-gradient(135deg, var(--jobapp-warning) 0%, #d97706 100%);
+}
+
+.jobapp-banner.error {
+    background: linear-gradient(135deg, var(--jobapp-danger) 0%, #dc2626 100%);
+}
